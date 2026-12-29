@@ -11,22 +11,25 @@ import Payments from "@/components/Payments";
 import Footer from "@/components/Footer";
 import TrustBar from "@/components/TrustBar";
 import ProductModal from "@/components/ProductModal";
-import ElephantModel from "@/components/ElephantModel";
+import IntroOverlay from "@/components/IntroOverlay";
 import { Lang } from "@/lib/i18n";
 import { ProductId } from "@/lib/products";
 
 export default function Home() {
   const [lang, setLang] = useState<Lang>("en");
   const [openProduct, setOpenProduct] = useState<ProductId | null>(null);
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [introReplay, setIntroReplay] = useState(0);
 
   useEffect(() => {
     const saved = window.localStorage.getItem("al-turath-lang");
     if (saved === "ar" || saved === "en") setLang(saved);
+    setTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
   }, []);
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.body.dir = lang === "ar" ? "rtl" : "ltr";
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
     try {
       window.localStorage.setItem("al-turath-lang", lang);
     } catch {
@@ -34,9 +37,26 @@ export default function Home() {
     }
   }, [lang]);
 
+  function toggleTheme() {
+    const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = nextTheme;
+    setTheme(nextTheme);
+    try {
+      window.localStorage.setItem("al-turath-theme", nextTheme);
+    } catch {
+      // The selected theme remains active until the page is reloaded.
+    }
+  }
+
   return (
     <>
-      <Header lang={lang} onToggleLang={() => setLang(lang === "en" ? "ar" : "en")} />
+      <Header
+        lang={lang}
+        onToggleLang={() => setLang(lang === "en" ? "ar" : "en")}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+      />
+      <IntroOverlay lang={lang} replaySignal={introReplay} />
       <Hero lang={lang} />
       {createElement("hr", { className: "border-t border-hairline" })}
       <Collection lang={lang} onOpen={setOpenProduct} />
@@ -46,7 +66,7 @@ export default function Home() {
       <Reviews lang={lang} />
       {createElement("hr", { className: "border-t border-hairline" })}
       <Payments lang={lang} />
-      <Footer lang={lang} />
+      <Footer lang={lang} onReplayIntro={() => setIntroReplay((count) => count + 1)} />
       <TrustBar lang={lang} />
       <ProductModal lang={lang} productId={openProduct} onClose={() => setOpenProduct(null)} />
     </>

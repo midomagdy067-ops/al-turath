@@ -3,28 +3,175 @@
 @tailwind utilities;
 
 :root {
+  color-scheme: light;
+  --color-ink: 246 242 234;
+  --color-ink-raised: 255 253 248;
+  --color-brass: 126 92 14;
+  --color-brass-soft: 151 124 66;
+  --color-ivory: 35 31 25;
+  --color-ivory-dim: 101 93 79;
+  --color-oxblood: 108 40 38;
+  --color-sage: 63 89 65;
+  --color-hairline: 151 124 66;
+}
+
+:root[data-theme="dark"] {
   color-scheme: dark;
+  --color-ink: 18 16 14;
+  --color-ink-raised: 27 24 21;
+  --color-brass: 201 162 39;
+  --color-brass-soft: 143 122 63;
+  --color-ivory: 237 230 214;
+  --color-ivory-dim: 168 159 140;
+  --color-oxblood: 90 31 31;
+  --color-sage: 75 93 70;
+  --color-hairline: 201 162 39;
 }
 
 html {
   scroll-behavior: smooth;
   scroll-padding-top: env(safe-area-inset-top, 0px);
+  background: rgb(var(--color-ink));
 }
 
 body {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
-  background-image:
-    linear-gradient(rgba(18, 16, 14, 0.52), rgba(18, 16, 14, 0.52)),
-    url("/hero-bg.jpg.png");
-  background-position: center;
-  background-size: cover;
-  background-attachment: fixed;
-  background-repeat: no-repeat;
+  background: rgb(var(--color-ink));
+  color: rgb(var(--color-ivory));
+}
+
+body::after {
+  position: fixed;
+  z-index: 80;
+  pointer-events: none;
+  content: "";
+  inset: 0;
+  opacity: 0.12;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
+}
+
+.catalog-visual img {
+  transition: opacity 450ms ease, transform 700ms cubic-bezier(0.2, 0.65, 0.3, 1);
+}
+
+.archive-preview img {
+  transition: opacity 450ms ease, transform 700ms cubic-bezier(0.2, 0.65, 0.3, 1);
+}
+
+.archive-image-secondary {
+  opacity: 0;
+}
+
+.archive-preview:focus-within.has-secondary .archive-image-primary {
+  opacity: 0;
+}
+
+.archive-preview:focus-within.has-secondary .archive-image-secondary {
+  opacity: 1;
+}
+
+.archive-preview:focus-within.has-single-photo .archive-image-primary {
+  transform: scale(1.055);
+}
+
+.archive-file:focus-visible,
+.archive-preview-trigger:focus-visible {
+  outline: 2px solid rgb(var(--color-brass));
+  outline-offset: -2px;
+}
+
+.catalog-image-secondary {
+  opacity: 0;
+}
+
+.catalog-card:focus-visible.has-secondary .catalog-image-primary {
+  opacity: 0;
+}
+
+.catalog-card:focus-visible.has-secondary .catalog-image-secondary {
+  opacity: 1;
+}
+
+.catalog-card:focus-visible.has-single-photo .catalog-image-primary {
+  transform: scale(1.055);
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) {
+  .archive-preview:hover.has-secondary .archive-image-primary {
+    opacity: 0;
+  }
+
+  .archive-preview:hover.has-secondary .archive-image-secondary {
+    opacity: 1;
+  }
+
+  .archive-preview:hover.has-single-photo .archive-image-primary {
+    transform: scale(1.055);
+  }
+
+  .catalog-card:hover.has-secondary .catalog-image-primary {
+    opacity: 0;
+  }
+
+  .catalog-card:hover.has-secondary .catalog-image-secondary {
+    opacity: 1;
+  }
+
+  .catalog-card:hover.has-single-photo .catalog-image-primary {
+    transform: scale(1.055);
+  }
+}
+
+.intro-overlay {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  background: rgb(var(--color-ink) / 0.68);
+}
+
+html[data-intro="seen"] .intro-overlay {
+  display: none;
+}
+
+html:not([data-intro]) .intro-overlay {
+  display: none;
+}
+
+.intro-overlay[data-visible="false"] {
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 350ms ease;
+}
+
+.intro-overlay[data-visible="true"] {
+  opacity: 1;
+  transition: opacity 350ms ease;
+}
+
+.intro-card {
+  width: min(100%, 34rem);
+  text-align: center;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .catalog-visual img,
+  .archive-preview img,
+  .intro-overlay,
   html {
     scroll-behavior: auto;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-overlay[data-visible="true"] {
+    animation: none;
   }
 }

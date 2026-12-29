@@ -1,8 +1,9 @@
-// @ts-nocheck
 "use client";
 
+import Image from "next/image";
+import { useState } from "react";
 import { Lang, translations } from "@/lib/i18n";
-import { ProductId, products } from "@/lib/products";
+import { ProductId, products, ProductSpecKey } from "@/lib/products";
 
 export default function Collection({
   lang,
@@ -13,56 +14,183 @@ export default function Collection({
 }) {
   const t = translations[lang];
   const ids = Object.keys(products) as ProductId[];
+  const [selectedId, setSelectedId] = useState<ProductId>(ids[0]);
+  const product = products[selectedId];
+  const copy = product[lang];
+  const readSpec = (key: ProductSpecKey) =>
+    product.specs.find((spec) => spec.key === key)?.value[lang];
+  const materials = readSpec("materials") ?? readSpec("finish") ?? readSpec("form") ?? copy.era;
+  const craft = readSpec("craft") ?? readSpec("form") ?? readSpec("finish") ?? copy.era;
+  const imageState = product.images?.[1]
+    ? "has-secondary"
+    : product.images?.length
+      ? "has-single-photo"
+      : "";
 
   return (
-    <section id="collection" className="py-18">
-      <div className="mx-auto max-w-[1120px] px-7">
-        <div className="mb-11 max-w-[520px]">
-          <h2 className="mb-3 font-serif text-[34px] rtl:font-serifAr">{t.col_title}</h2>
-          <p className="text-[15px] text-ivorydim">{t.col_sub}</p>
+    <section id="collection" className="scroll-mt-20 py-20 md:py-28">
+      <div className="mx-auto max-w-[1120px] px-6 sm:px-8">
+        <div className="mb-9 border-b border-hairline pb-6">
+          <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.12em] text-brass">
+            {t.archive_eyebrow}
+          </p>
+          <div className="flex flex-wrap items-end justify-between gap-5">
+            <div>
+              <h2 className="mb-2 font-serif text-4xl leading-tight rtl:font-serifAr md:text-5xl">
+                {t.archive_title}
+              </h2>
+              <p className="max-w-[620px] text-sm leading-7 text-ivorydim md:text-base">
+                {t.archive_sub}
+              </p>
+            </div>
+            <span className="font-mono text-xs text-ivorydim">
+              {String(ids.length).padStart(2, "0")} / {String(ids.length).padStart(2, "0")}
+            </span>
+          </div>
         </div>
-      </div>
-      <div className="mx-auto grid max-w-[1120px] grid-cols-1 gap-px border border-hairline bg-hairline px-7 sm:grid-cols-2 md:grid-cols-3">
-        {ids.map((id) => {
-          const p = products[id][lang];
-          return (
-            <div
-              key={id}
-              role="button"
-              tabIndex={0}
-              onClick={() => onOpen(id)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  onOpen(id);
-                }
-              }}
-              className="cursor-pointer bg-ink p-7 pb-7 transition-colors hover:bg-ink2 focus-visible:bg-ink2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brass"
-            >
-              {products[id].images ? (
-                <div className="mb-5 h-28 w-28 overflow-hidden rounded-full border border-brasssoft">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={products[id].images![0]}
-                    alt={p.title}
-                    className="h-full w-full object-cover"
+
+        <div className="grid border border-hairline bg-ink2 md:grid-cols-[0.86fr_1.14fr]">
+          <div className="border-b border-hairline md:border-b-0 md:border-e">
+            <div className="flex items-center justify-between border-b border-hairline px-5 py-4 font-mono text-[10px] uppercase tracking-[0.12em] text-ivorydim">
+              <span>{t.archive_list_label}</span>
+              <span>
+                {String(ids.length).padStart(2, "0")} {t.archive_files}
+              </span>
+            </div>
+            <ul>
+              {ids.map((id, index) => {
+                const item = products[id];
+                const itemCopy = item[lang];
+                const extension = item.model ? "tsx" : "md";
+                const filename = `piece-${id.padStart(2, "0")}.${extension}`;
+                const selected = selectedId === id;
+
+                return (
+                  <li key={id}>
+                    <button
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => setSelectedId(id)}
+                      className={`archive-file flex min-h-[78px] w-full items-center gap-4 border-b border-hairline/60 px-5 py-4 text-start transition-colors last:border-b-0 hover:bg-ink focus-visible:z-10 ${
+                        selected ? "bg-ink text-ivory" : "text-ivorydim"
+                      }`}
+                    >
+                      <span className="font-mono text-[11px] text-brass">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-mono text-xs">{filename}</span>
+                        <span className="mt-1 block truncate text-sm text-ivorydim">
+                          {itemCopy.title}
+                        </span>
+                      </span>
+                      <span aria-hidden="true" className="font-mono text-sm text-brass">
+                        {selected ? "↳" : ""}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+
+          <article aria-labelledby="archive-inspector-title" className="min-w-0 p-5 sm:p-7">
+            <div className="mb-5 flex items-center justify-between gap-4 font-mono text-[10px] uppercase tracking-[0.12em] text-ivorydim">
+              <h3 id="archive-inspector-title" className="font-mono font-normal">
+                {t.archive_inspector}
+              </h3>
+              <span className="text-brass">piece-{selectedId.padStart(2, "0")}</span>
+            </div>
+
+            <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <h4 className="font-serif text-3xl leading-tight rtl:font-serifAr md:text-4xl">
+                  {copy.title}
+                </h4>
+                <p className="mt-2 font-mono text-[11px] text-brass">{copy.era}</p>
+              </div>
+              <span className="border border-hairline px-2.5 py-1 font-mono text-[10px] text-ivorydim">
+                {product.model ? t.archive_model_type : t.archive_item_type}
+              </span>
+            </div>
+
+            <figure className={`archive-preview ${imageState} relative mb-6 aspect-[4/3] overflow-hidden border border-hairline bg-ink`}>
+              {product.images?.length ? (
+                <>
+                  <Image
+                    src={product.images[0]}
+                    alt={copy.title}
+                    fill
+                    sizes="(max-width: 767px) 90vw, 48vw"
+                    className="archive-image-primary absolute inset-0 object-cover"
+                  />
+                  {product.images[1] && (
+                    <Image
+                      src={product.images[1]}
+                      alt=""
+                      fill
+                      sizes="(max-width: 767px) 90vw, 48vw"
+                      className="archive-image-secondary absolute inset-0 object-cover"
+                    />
+                  )}
+                </>
+              ) : product.icon ? (
+                <div className="flex h-full items-center justify-center bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-ink2 via-ink to-ink">
+                  <svg
+                    aria-hidden="true"
+                    className="h-16 w-16 text-brass"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="0.8"
+                    dangerouslySetInnerHTML={{ __html: product.icon }}
                   />
                 </div>
-              ) : (
-                <div
-                  className="mb-5 flex h-14 w-14 items-center justify-center rounded-full border border-brasssoft"
-                  dangerouslySetInnerHTML={{
-                    __html: `<svg width="24" height="24" viewBox="0 0 24 24" stroke="#c9a227" fill="none" stroke-width="1.4">${products[id].icon}</svg>`,
-                  }}
-                />
-              )}
-              <span className="mb-3 block text-xs text-brass">{p.era}</span>
-              <h3 className="mb-1.5 font-serif text-xl rtl:font-serifAr">{p.title}</h3>
-              <p className="mb-4 text-sm text-ivorydim">{p.shortDesc}</p>
-              <div className="text-base tracking-wide">{p.price}</div>
+              ) : null}
+              <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+              <button
+                type="button"
+                onClick={() => onOpen(selectedId)}
+                aria-label={`${t.archive_open}: ${copy.title}`}
+                className="archive-preview-trigger absolute inset-0 z-10 focus-visible:outline-none"
+              />
+              <span className="pointer-events-none absolute bottom-3 end-3 z-20 font-mono text-[10px] uppercase tracking-wide text-white">
+                {t.archive_preview}
+              </span>
+            </figure>
+
+            <dl className="mb-6 grid grid-cols-1 border-y border-hairline sm:grid-cols-3">
+              {[
+                { label: t.archive_origin, value: readSpec("origin") ?? copy.era },
+                { label: t.archive_materials, value: materials },
+                { label: t.archive_craft, value: craft },
+              ].map(({ label, value }) => (
+                <div key={label} className="border-b border-hairline/60 py-3 last:border-b-0 sm:border-b-0 sm:border-e sm:px-3 sm:first:ps-0 sm:last:border-e-0 sm:last:pe-0">
+                  <dt className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-ivorydim">
+                    {label}
+                  </dt>
+                  <dd className="text-xs leading-5 text-ivory">{value}</dd>
+                </div>
+              ))}
+            </dl>
+
+            <div className="mb-6">
+              <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.1em] text-ivorydim">
+                {t.archive_notes}
+              </p>
+              <p className="text-sm leading-7 text-ivorydim">{copy.desc}</p>
             </div>
-          );
-        })}
+
+            <button
+              type="button"
+              onClick={() => onOpen(selectedId)}
+              className="inline-flex min-h-11 items-center gap-3 border border-brass bg-brass px-4 font-mono text-xs text-ink transition-colors hover:bg-[#dab63a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-brass focus-visible:outline-offset-2"
+            >
+              <span>{t.archive_open}</span>
+              <span aria-hidden="true">↗</span>
+            </button>
+          </article>
+        </div>
       </div>
     </section>
   );

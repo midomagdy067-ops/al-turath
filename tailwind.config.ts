@@ -5,15 +5,15 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        ink: "#12100e",
-        ink2: "#1b1815",
-        brass: "#c9a227",
-        brasssoft: "#8f7a3f",
-        ivory: "#ede6d6",
-        ivorydim: "#a89f8c",
-        oxblood: "#5a1f1f",
-        sage: "#4b5d46",
-        hairline: "rgba(201,162,39,0.28)",
+        ink: "rgb(var(--color-ink) / <alpha-value>)",
+        ink2: "rgb(var(--color-ink-raised) / <alpha-value>)",
+        brass: "rgb(var(--color-brass) / <alpha-value>)",
+        brasssoft: "rgb(var(--color-brass-soft) / <alpha-value>)",
+        ivory: "rgb(var(--color-ivory) / <alpha-value>)",
+        ivorydim: "rgb(var(--color-ivory-dim) / <alpha-value>)",
+        oxblood: "rgb(var(--color-oxblood) / <alpha-value>)",
+        sage: "rgb(var(--color-sage) / <alpha-value>)",
+        hairline: "rgb(var(--color-hairline) / <alpha-value>)",
       },
       fontFamily: {
         serif: ["var(--font-cormorant)", "serif"],

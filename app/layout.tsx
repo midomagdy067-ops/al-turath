@@ -24,14 +24,26 @@ const notoArabic = Noto_Sans_Arabic({
 });
 
 export const metadata: Metadata = {
-  title: "Al-Turath — Antiques & Home Decor",
+  title: "Al-Turath — Objects with a past",
   description:
-    "A curated house of antiques and heirloom decor, sourced by hand and authenticated by trade.",
+    "An independent house of antiques, heirlooms and sculptural objects from Egypt and beyond, chosen for their provenance, craft and lived-in character.",
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+  manifest: "/site.webmanifest",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var saved=localStorage.getItem("al-turath-theme");var theme=saved==="light"||saved==="dark"?saved:(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=theme;document.documentElement.dataset.intro=sessionStorage.getItem("al-turath-intro-seen")==="1"?"seen":"new"}catch(e){document.documentElement.dataset.theme="light";document.documentElement.dataset.intro="new"}})();`,
+          }}
+        />
+      </head>
       <body
         className={`${cormorant.variable} ${inter.variable} ${amiri.variable} ${notoArabic.variable} bg-ink text-ivory font-sans antialiased`}
       >
