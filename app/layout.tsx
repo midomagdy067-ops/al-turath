@@ -40,7 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var saved=localStorage.getItem("al-turath-theme");var theme=saved==="light"||saved==="dark"?saved:(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=theme;document.documentElement.dataset.intro=sessionStorage.getItem("al-turath-intro-seen")==="1"?"seen":"new"}catch(e){document.documentElement.dataset.theme="light";document.documentElement.dataset.intro="new"}})();`,
+            __html: `(function(){var root=document.documentElement;try{var saved=localStorage.getItem("al-turath-theme");var theme=saved==="light"||saved==="dark"?saved:(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");root.dataset.theme=theme;root.dataset.intro=sessionStorage.getItem("al-turath-intro-seen")==="1"?"seen":"new";root.dataset.motion=window.matchMedia("(prefers-reduced-motion: reduce)").matches?"reduce":"ready"}catch(e){root.dataset.theme="light";root.dataset.intro="new";root.dataset.motion="reduce"}})();`,
           }}
         />
       </head>

@@ -1,5 +1,6 @@
 import { Lang, translations } from "@/lib/i18n";
 import Image from "next/image";
+import ClipReveal from "@/components/ClipReveal";
 
 export default function Hero({ lang }: { lang: Lang }) {
   const t = translations[lang];
@@ -15,9 +16,11 @@ export default function Hero({ lang }: { lang: Lang }) {
             <span className="text-ivorydim">//</span>
             {t.hero_eyebrow}
           </div>
-          <h1 className="max-w-[720px] font-serif text-[clamp(3.2rem,7.4vw,7.2rem)] leading-[1.02] tracking-[-0.035em] rtl:font-serifAr">
-            {t.hero_title}
-          </h1>
+          <ClipReveal>
+            <h1 className="max-w-[720px] font-serif text-[clamp(3.2rem,7.4vw,7.2rem)] leading-[1.02] tracking-[-0.035em] rtl:font-serifAr">
+              {t.hero_title}
+            </h1>
+          </ClipReveal>
           <p className="mt-7 max-w-[500px] text-base leading-8 text-ivorydim md:text-lg">
             {t.hero_lede}
           </p>
@@ -41,24 +44,26 @@ export default function Hero({ lang }: { lang: Lang }) {
             {t.hero_catalog_note}
           </div>
         </div>
-        <figure className="relative mx-auto w-full max-w-[400px] md:my-8 md:max-w-none">
-          <div className="absolute -inset-3 border border-hairline" aria-hidden="true" />
-          <div className="relative aspect-[2/3] overflow-hidden border border-hairline bg-ink2">
-            <Image
-              src="/hero-bg.jpg.png"
-              alt={t.hero_image_alt}
-              fill
-              loading="lazy"
-              sizes="(max-width: 767px) 80vw, 36vw"
-              className="object-cover"
-            />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-black/5" />
-          </div>
-          <figcaption className="mt-4 flex justify-between font-mono text-[10px] uppercase tracking-[0.12em] text-ivorydim">
-            <span>FIG. 01</span>
-            <span>{t.hero_caption}</span>
-          </figcaption>
-        </figure>
+        <ClipReveal delay className="mx-auto w-full max-w-[400px] md:my-8 md:max-w-none">
+          <figure className="hero-archive-frame relative">
+            <div className="absolute -inset-3 border border-hairline" aria-hidden="true" />
+            <div className="relative aspect-[2/3] overflow-hidden border border-hairline bg-ink2">
+              <Image
+                src="/hero-bg.jpg.png"
+                alt={t.hero_image_alt}
+                fill
+                loading="lazy"
+                sizes="(max-width: 767px) 80vw, 36vw"
+                className="object-cover"
+              />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-black/5" />
+            </div>
+            <figcaption className="mt-4 flex justify-between font-mono text-[10px] uppercase tracking-[0.12em] text-ivorydim">
+              <span>FIG. 01</span>
+              <span>{t.hero_caption}</span>
+            </figcaption>
+          </figure>
+        </ClipReveal>
       </div>
     </section>
   );

@@ -1,7 +1,7 @@
 "use client";
 
 
-import { createElement, useEffect, useState } from "react";
+import { createElement, useEffect, useRef, useState } from "react";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import Collection from "@/components/Collection";
@@ -20,6 +20,7 @@ export default function Home() {
   const [openProduct, setOpenProduct] = useState<ProductId | null>(null);
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [introReplay, setIntroReplay] = useState(0);
+  const interfaceShiftTimeout = useRef<number | null>(null);
 
   useEffect(() => {
     const saved = window.localStorage.getItem("al-turath-lang");
@@ -37,7 +38,34 @@ export default function Home() {
     }
   }, [lang]);
 
+  useEffect(
+    () => () => {
+      if (interfaceShiftTimeout.current !== null) {
+        window.clearTimeout(interfaceShiftTimeout.current);
+      }
+    },
+    [],
+  );
+
+  function signalInterfaceShift() {
+    const root = document.documentElement;
+    root.dataset.interfaceShift = "true";
+    if (interfaceShiftTimeout.current !== null) {
+      window.clearTimeout(interfaceShiftTimeout.current);
+    }
+    interfaceShiftTimeout.current = window.setTimeout(() => {
+      delete root.dataset.interfaceShift;
+      interfaceShiftTimeout.current = null;
+    }, 240);
+  }
+
+  function toggleLanguage() {
+    signalInterfaceShift();
+    setLang((currentLang) => (currentLang === "en" ? "ar" : "en"));
+  }
+
   function toggleTheme() {
+    signalInterfaceShift();
     const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = nextTheme;
     setTheme(nextTheme);
@@ -52,7 +80,7 @@ export default function Home() {
     <>
       <Header
         lang={lang}
-        onToggleLang={() => setLang(lang === "en" ? "ar" : "en")}
+        onToggleLang={toggleLanguage}
         theme={theme}
         onToggleTheme={toggleTheme}
       />

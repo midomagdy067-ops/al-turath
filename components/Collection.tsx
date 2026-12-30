@@ -1,9 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Lang, translations } from "@/lib/i18n";
 import { ProductId, products, ProductSpecKey } from "@/lib/products";
+import ClipReveal from "@/components/ClipReveal";
 
 export default function Collection({
   lang,
@@ -15,6 +16,8 @@ export default function Collection({
   const t = translations[lang];
   const ids = Object.keys(products) as ProductId[];
   const [selectedId, setSelectedId] = useState<ProductId>(ids[0]);
+  const fileNodes = useRef(new Map<ProductId, HTMLButtonElement>());
+  const selectedIndex = ids.indexOf(selectedId);
   const product = products[selectedId];
   const copy = product[lang];
   const readSpec = (key: ProductSpecKey) =>
@@ -26,6 +29,35 @@ export default function Collection({
     : product.images?.length
       ? "has-single-photo"
       : "";
+
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const activeEntries = entries.filter((entry) => entry.isIntersecting);
+        if (activeEntries.length === 0) return;
+
+        const center = window.innerHeight / 2;
+        const activeEntry = activeEntries.reduce((nearest, entry) =>
+          Math.abs(entry.boundingClientRect.top + entry.boundingClientRect.height / 2 - center) <
+          Math.abs(
+            nearest.boundingClientRect.top + nearest.boundingClientRect.height / 2 - center,
+          )
+            ? entry
+            : nearest,
+        );
+        const activeId = (activeEntry.target as HTMLButtonElement).dataset.archiveId;
+        if (activeId && Object.prototype.hasOwnProperty.call(products, activeId)) {
+          setSelectedId(activeId as ProductId);
+        }
+      },
+      { rootMargin: "-40% 0px -40% 0px", threshold: 0 },
+    );
+
+    fileNodes.current.forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <section id="collection" className="scroll-mt-20 py-20 md:py-28">
@@ -43,9 +75,29 @@ export default function Collection({
                 {t.archive_sub}
               </p>
             </div>
-            <span className="font-mono text-xs text-ivorydim">
-              {String(ids.length).padStart(2, "0")} / {String(ids.length).padStart(2, "0")}
-            </span>
+            <div className="w-28 shrink-0" aria-label={`${selectedIndex + 1} of ${ids.length}`}>
+              <div className="mb-2 flex justify-between font-mono text-[10px] text-ivorydim">
+                <span className="text-brass">{String(selectedIndex + 1).padStart(2, "0")}</span>
+                <span>{String(ids.length).padStart(2, "0")}</span>
+              </div>
+              <div
+                role="progressbar"
+                aria-label={t.archive_scroll_progress}
+                aria-valuemin={1}
+                aria-valuemax={ids.length}
+                aria-valuenow={selectedIndex + 1}
+                className="h-px bg-hairline/40"
+              >
+                <span
+                  aria-hidden="true"
+                  className="block h-px bg-brass transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                  style={{
+                    transform: `scaleX(${(selectedIndex + 1) / ids.length})`,
+                    transformOrigin: lang === "ar" ? "right" : "left",
+                  }}
+                />
+              </div>
+            </div>
           </div>
         </div>
 
@@ -68,9 +120,16 @@ export default function Collection({
                 return (
                   <li key={id}>
                     <button
+                      ref={(node) => {
+                        if (node) fileNodes.current.set(id, node);
+                        else fileNodes.current.delete(id);
+                      }}
                       type="button"
+                      data-archive-id={id}
                       aria-pressed={selected}
                       onClick={() => setSelectedId(id)}
+                      onMouseEnter={() => setSelectedId(id)}
+                      onFocus={() => setSelectedId(id)}
                       className={`archive-file flex min-h-[78px] w-full items-center gap-4 border-b border-hairline/60 px-5 py-4 text-start transition-colors last:border-b-0 hover:bg-ink focus-visible:z-10 ${
                         selected ? "bg-ink text-ivory" : "text-ivorydim"
                       }`}
@@ -94,7 +153,10 @@ export default function Collection({
             </ul>
           </div>
 
-          <article aria-labelledby="archive-inspector-title" className="min-w-0 p-5 sm:p-7">
+          <article
+            aria-labelledby="archive-inspector-title"
+            className="archive-inspector-panel min-w-0 p-5 sm:p-7"
+          >
             <div className="mb-5 flex items-center justify-between gap-4 font-mono text-[10px] uppercase tracking-[0.12em] text-ivorydim">
               <h3 id="archive-inspector-title" className="font-mono font-normal">
                 {t.archive_inspector}
@@ -114,50 +176,52 @@ export default function Collection({
               </span>
             </div>
 
-            <figure className={`archive-preview ${imageState} relative mb-6 aspect-[4/3] overflow-hidden border border-hairline bg-ink`}>
-              {product.images?.length ? (
-                <>
-                  <Image
-                    src={product.images[0]}
-                    alt={copy.title}
-                    fill
-                    sizes="(max-width: 767px) 90vw, 48vw"
-                    className="archive-image-primary absolute inset-0 object-cover"
-                  />
-                  {product.images[1] && (
+            <ClipReveal delay className="mb-6">
+              <figure className={`archive-preview ${imageState} relative aspect-[4/3] overflow-hidden border border-hairline bg-ink`}>
+                {product.images?.length ? (
+                  <>
                     <Image
-                      src={product.images[1]}
-                      alt=""
+                      src={product.images[0]}
+                      alt={copy.title}
                       fill
                       sizes="(max-width: 767px) 90vw, 48vw"
-                      className="archive-image-secondary absolute inset-0 object-cover"
+                      className="archive-image-primary absolute inset-0 object-cover"
                     />
-                  )}
-                </>
-              ) : product.icon ? (
-                <div className="flex h-full items-center justify-center bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-ink2 via-ink to-ink">
-                  <svg
-                    aria-hidden="true"
-                    className="h-16 w-16 text-brass"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="0.8"
-                    dangerouslySetInnerHTML={{ __html: product.icon }}
-                  />
-                </div>
-              ) : null}
-              <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-              <button
-                type="button"
-                onClick={() => onOpen(selectedId)}
-                aria-label={`${t.archive_open}: ${copy.title}`}
-                className="archive-preview-trigger absolute inset-0 z-10 focus-visible:outline-none"
-              />
-              <span className="pointer-events-none absolute bottom-3 end-3 z-20 font-mono text-[10px] uppercase tracking-wide text-white">
-                {t.archive_preview}
-              </span>
-            </figure>
+                    {product.images[1] && (
+                      <Image
+                        src={product.images[1]}
+                        alt=""
+                        fill
+                        sizes="(max-width: 767px) 90vw, 48vw"
+                        className="archive-image-secondary absolute inset-0 object-cover"
+                      />
+                    )}
+                  </>
+                ) : product.icon ? (
+                  <div className="flex h-full items-center justify-center bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-ink2 via-ink to-ink">
+                    <svg
+                      aria-hidden="true"
+                      className="h-16 w-16 text-brass"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="0.8"
+                      dangerouslySetInnerHTML={{ __html: product.icon }}
+                    />
+                  </div>
+                ) : null}
+                <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+                <button
+                  type="button"
+                  onClick={() => onOpen(selectedId)}
+                  aria-label={`${t.archive_open}: ${copy.title}`}
+                  className="archive-preview-trigger absolute inset-0 z-10 focus-visible:outline-none"
+                />
+                <span className="pointer-events-none absolute bottom-3 end-3 z-20 font-mono text-[10px] uppercase tracking-wide text-white">
+                  {t.archive_preview}
+                </span>
+              </figure>
+            </ClipReveal>
 
             <dl className="mb-6 grid grid-cols-1 border-y border-hairline sm:grid-cols-3">
               {[
