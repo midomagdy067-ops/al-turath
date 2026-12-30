@@ -73,8 +73,7 @@ export const translations = {
     pay1: "Credit / Debit Card",
     pay2: "Digital Wallet",
     pay3: "Bank Transfer",
-    pay4: "Installments",
-    pay5: "Cash on Delivery",
+    pay4: "Cash on Delivery",
 
     checkout_title: "Checkout",
     checkout_choose_method: "Choose a payment method",
@@ -190,8 +189,7 @@ export const translations = {
     pay1: "بطاقة ائتمان / خصم",
     pay2: "محفظة رقمية",
     pay3: "تحويل بنكي",
-    pay4: "تقسيط",
-    pay5: "الدفع عند الاستلام",
+    pay4: "الدفع عند الاستلام",
 
     checkout_title: "إتمام الطلب",
     checkout_choose_method: "اختر طريقة الدفع",

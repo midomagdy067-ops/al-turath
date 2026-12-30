@@ -6,7 +6,6 @@ const paymentIcons: Record<(typeof paymentMethods)[number]["slug"], string> = {
   card: '<rect x="2" y="5" width="20" height="14" rx="1"/><path d="M2 10h20"/>',
   wallet: '<path d="M5 12h14M12 5v14"/>',
   "bank-transfer": '<path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/>',
-  installments: '<circle cx="12" cy="12" r="9"/><path d="M9 12h6M12 9v6"/>',
   "cash-on-delivery": '<path d="M3 7h18v12H3z"/><path d="M3 7l9 6 9-6"/>',
 };
 
@@ -21,7 +20,7 @@ export default function Payments({ lang }: { lang: Lang }) {
           <p className="text-[15px] text-ivorydim">{t.pay_sub}</p>
         </div>
       </div>
-      <div className="mx-auto grid max-w-[1120px] grid-cols-2 gap-px border border-hairline bg-hairline px-7 sm:grid-cols-5">
+      <div className="mx-auto grid max-w-[1120px] grid-cols-2 gap-px border border-hairline bg-hairline px-7 sm:grid-cols-4">
         {paymentMethods.map(({ labelKey, slug }) => (
           <Link
             key={slug}
