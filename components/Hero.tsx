@@ -6,7 +6,7 @@ export default function Hero({ lang }: { lang: Lang }) {
   const t = translations[lang];
 
   return (
-    <section className="relative overflow-hidden border-b border-hairline">
+    <section id="hero" className="relative overflow-hidden border-b border-hairline">
       <div
         dir={lang === "ar" ? "rtl" : "ltr"}
         className="mx-auto grid min-h-[min(700px,calc(100svh-72px))] max-w-[1280px] grid-cols-1 items-center gap-9 px-6 py-12 sm:px-10 md:grid-cols-[1.1fr_0.7fr] md:gap-16 md:px-14 md:py-14"

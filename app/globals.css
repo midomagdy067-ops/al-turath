@@ -73,21 +73,27 @@ html:not([data-motion="ready"]) [data-reveal] {
   transition: none;
 }
 
+html[data-interface-shift] body,
 html[data-interface-shift] body [class*="bg-"],
 html[data-interface-shift] body [class*="text-"],
-html[data-interface-shift] body [class*="border-"] {
+html[data-interface-shift] body [class*="border-"],
+html[data-interface-shift] #hero h1,
+html[data-interface-shift] #collection h2,
+html[data-interface-shift] #archive-inspector-title {
   transition: color 180ms cubic-bezier(0.22, 1, 0.36, 1),
     background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-html[data-interface-shift] body {
-  animation: interface-shift 220ms cubic-bezier(0.22, 1, 0.36, 1);
+html[data-interface-shift] #hero h1,
+html[data-interface-shift] #collection h2,
+html[data-interface-shift] #archive-inspector-title {
+  animation: interface-text-shift 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@keyframes interface-shift {
+@keyframes interface-text-shift {
   from {
-    opacity: 0.88;
+    opacity: 0.65;
   }
   to {
     opacity: 1;
