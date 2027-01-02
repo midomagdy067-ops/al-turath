@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Lang, translations } from "@/lib/i18n";
 import { paymentMethods } from "@/lib/checkout";
+import ClipReveal from "@/components/ClipReveal";
 
 const paymentIcons: Record<(typeof paymentMethods)[number]["slug"], string> = {
   card: '<rect x="2" y="5" width="20" height="14" rx="1"/><path d="M2 10h20"/>',
@@ -16,7 +17,9 @@ export default function Payments({ lang }: { lang: Lang }) {
     <section id="payments" className="py-18">
       <div className="mx-auto max-w-[1120px] px-7">
         <div className="mb-11 max-w-[520px]">
-          <h2 className="mb-3 font-serif text-[34px] rtl:font-serifAr">{t.pay_title}</h2>
+          <ClipReveal>
+            <h2 className="mb-3 font-serif text-[34px] rtl:font-serifAr">{t.pay_title}</h2>
+          </ClipReveal>
           <p className="text-[15px] text-ivorydim">{t.pay_sub}</p>
         </div>
       </div>

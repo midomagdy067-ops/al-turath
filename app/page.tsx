@@ -2,6 +2,7 @@
 
 
 import { createElement, useEffect, useRef, useState } from "react";
+import { AnimatePresence, LayoutGroup, MotionConfig } from "framer-motion";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import Collection from "@/components/Collection";
@@ -77,26 +78,43 @@ export default function Home() {
   }
 
   return (
-    <>
-      <Header
-        lang={lang}
-        onToggleLang={toggleLanguage}
-        theme={theme}
-        onToggleTheme={toggleTheme}
-      />
-      <IntroOverlay lang={lang} replaySignal={introReplay} />
-      <Hero lang={lang} />
-      {createElement("hr", { className: "border-t border-hairline" })}
-      <Collection lang={lang} onOpen={setOpenProduct} />
-      {createElement("hr", { className: "border-t border-hairline" })}
-      <Provenance lang={lang} />
-      {createElement("hr", { className: "border-t border-hairline" })}
-      <Reviews lang={lang} />
-      {createElement("hr", { className: "border-t border-hairline" })}
-      <Payments lang={lang} />
-      <Footer lang={lang} onReplayIntro={() => setIntroReplay((count) => count + 1)} />
-      <TrustBar lang={lang} />
-      <ProductModal lang={lang} productId={openProduct} onClose={() => setOpenProduct(null)} />
-    </>
+    <MotionConfig reducedMotion="user">
+      <LayoutGroup id="turath-storefront">
+        <>
+          <Header
+            lang={lang}
+            onToggleLang={toggleLanguage}
+            theme={theme}
+            onToggleTheme={toggleTheme}
+          />
+          <IntroOverlay lang={lang} replaySignal={introReplay} />
+          <Hero lang={lang} />
+          {createElement("hr", { className: "border-t border-hairline" })}
+          <Collection
+            lang={lang}
+            onOpen={setOpenProduct}
+            isModalOpen={openProduct !== null}
+          />
+          {createElement("hr", { className: "border-t border-hairline" })}
+          <Provenance lang={lang} />
+          {createElement("hr", { className: "border-t border-hairline" })}
+          <Reviews lang={lang} />
+          {createElement("hr", { className: "border-t border-hairline" })}
+          <Payments lang={lang} />
+          <Footer lang={lang} onReplayIntro={() => setIntroReplay((count) => count + 1)} />
+          <TrustBar lang={lang} />
+          <AnimatePresence>
+            {openProduct && (
+              <ProductModal
+                key={openProduct}
+                lang={lang}
+                productId={openProduct}
+                onClose={() => setOpenProduct(null)}
+              />
+            )}
+          </AnimatePresence>
+        </>
+      </LayoutGroup>
+    </MotionConfig>
   );
 }

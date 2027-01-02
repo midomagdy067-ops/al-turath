@@ -1,12 +1,27 @@
+"use client";
+
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { Lang, translations } from "@/lib/i18n";
 import Image from "next/image";
+import { useRef } from "react";
 import ClipReveal from "@/components/ClipReveal";
 
 export default function Hero({ lang }: { lang: Lang }) {
   const t = translations[lang];
+  const heroRef = useRef<HTMLElement>(null);
+  const shouldReduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start end", "end start"],
+  });
+  const imageY = useTransform(
+    scrollYProgress,
+    [0, 1],
+    shouldReduceMotion ? [0, 0] : [28, -28],
+  );
 
   return (
-    <section id="hero" className="relative overflow-hidden border-b border-hairline">
+    <section ref={heroRef} id="hero" className="relative overflow-hidden border-b border-hairline">
       <div
         dir={lang === "ar" ? "rtl" : "ltr"}
         className="mx-auto grid min-h-[min(700px,calc(100svh-72px))] max-w-[1280px] grid-cols-1 items-center gap-9 px-6 py-12 sm:px-10 md:grid-cols-[1.1fr_0.7fr] md:gap-16 md:px-14 md:py-14"
@@ -48,14 +63,16 @@ export default function Hero({ lang }: { lang: Lang }) {
           <figure className="hero-archive-frame relative">
             <div className="absolute -inset-3 border border-hairline" aria-hidden="true" />
             <div className="relative aspect-[2/3] overflow-hidden border border-hairline bg-ink2">
-              <Image
-                src="/hero-bg.jpg.png"
-                alt={t.hero_image_alt}
-                fill
-                loading="lazy"
-                sizes="(max-width: 767px) 80vw, 36vw"
-                className="object-cover"
-              />
+              <motion.div className="absolute inset-[-28px]" style={{ y: imageY }}>
+                <Image
+                  src="/hero-bg.jpg.png"
+                  alt={t.hero_image_alt}
+                  fill
+                  loading="lazy"
+                  sizes="(max-width: 767px) 80vw, 36vw"
+                  className="object-cover"
+                />
+              </motion.div>
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-black/5" />
             </div>
             <figcaption className="mt-4 flex justify-between font-mono text-[10px] uppercase tracking-[0.12em] text-ivorydim">

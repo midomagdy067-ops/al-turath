@@ -1,7 +1,9 @@
 "use client";
 
 import Image from "next/image";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
+import type { PointerEvent as ReactPointerEvent } from "react";
 import { Lang, translations } from "@/lib/i18n";
 import { ProductId, products, ProductSpecKey } from "@/lib/products";
 import ClipReveal from "@/components/ClipReveal";
@@ -9,14 +11,28 @@ import ClipReveal from "@/components/ClipReveal";
 export default function Collection({
   lang,
   onOpen,
+  isModalOpen,
 }: {
   lang: Lang;
   onOpen: (id: ProductId) => void;
+  isModalOpen: boolean;
 }) {
   const t = translations[lang];
   const ids = Object.keys(products) as ProductId[];
   const [selectedId, setSelectedId] = useState<ProductId>(ids[0]);
   const fileNodes = useRef(new Map<ProductId, HTMLButtonElement>());
+  const previewRef = useRef<HTMLElement>(null);
+  const specularFrame = useRef<number | null>(null);
+  const shouldReduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: previewRef,
+    offset: ["start end", "end start"],
+  });
+  const artifactY = useTransform(
+    scrollYProgress,
+    [0, 1],
+    shouldReduceMotion ? [0, 0] : [20, -20],
+  );
   const selectedIndex = ids.indexOf(selectedId);
   const product = products[selectedId];
   const copy = product[lang];
@@ -59,6 +75,37 @@ export default function Collection({
     return () => observer.disconnect();
   }, []);
 
+  useEffect(
+    () => () => {
+      if (specularFrame.current !== null) {
+        window.cancelAnimationFrame(specularFrame.current);
+      }
+    },
+    [],
+  );
+
+  function trackSpecularLight(event: ReactPointerEvent<HTMLElement>) {
+    if (
+      shouldReduceMotion ||
+      event.pointerType !== "mouse" ||
+      !window.matchMedia("(hover: hover) and (pointer: fine)").matches
+    ) {
+      return;
+    }
+
+    const element = event.currentTarget;
+    const { clientX, clientY } = event;
+    if (specularFrame.current !== null) {
+      window.cancelAnimationFrame(specularFrame.current);
+    }
+    specularFrame.current = window.requestAnimationFrame(() => {
+      const bounds = element.getBoundingClientRect();
+      element.style.setProperty("--mx", `${clientX - bounds.left}px`);
+      element.style.setProperty("--my", `${clientY - bounds.top}px`);
+      specularFrame.current = null;
+    });
+  }
+
   return (
     <section id="collection" className="scroll-mt-20 py-20 md:py-28">
       <div className="mx-auto max-w-[1120px] px-6 sm:px-8">
@@ -68,9 +115,11 @@ export default function Collection({
           </p>
           <div className="flex flex-wrap items-end justify-between gap-5">
             <div>
-              <h2 className="mb-2 font-serif text-4xl leading-tight rtl:font-serifAr md:text-5xl">
-                {t.archive_title}
-              </h2>
+              <ClipReveal>
+                <h2 className="mb-2 font-serif text-4xl leading-tight rtl:font-serifAr md:text-5xl">
+                  {t.archive_title}
+                </h2>
+              </ClipReveal>
               <p className="max-w-[620px] text-sm leading-7 text-ivorydim md:text-base">
                 {t.archive_sub}
               </p>
@@ -130,20 +179,38 @@ export default function Collection({
                       onClick={() => setSelectedId(id)}
                       onMouseEnter={() => setSelectedId(id)}
                       onFocus={() => setSelectedId(id)}
-                      className={`archive-file flex min-h-[78px] w-full items-center gap-4 border-b border-hairline/60 px-5 py-4 text-start transition-colors last:border-b-0 hover:bg-ink focus-visible:z-10 ${
+                      className={`archive-file relative isolate flex min-h-[78px] w-full items-center gap-4 border-b border-hairline/60 px-5 py-4 text-start transition-colors last:border-b-0 hover:bg-ink focus-visible:z-10 ${
                         selected ? "bg-ink text-ivory" : "text-ivorydim"
                       }`}
                     >
-                      <span className="font-mono text-[11px] text-brass">
-                        {String(index + 1).padStart(2, "0")}
+                      {selected && (
+                        <motion.span
+                          layoutId="active-category-pill"
+                          className="pointer-events-none absolute inset-0 z-0 bg-ink"
+                          transition={{ type: "spring", stiffness: 420, damping: 38 }}
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span className="relative z-10 grid h-7 min-w-7 place-items-center font-mono text-[11px] text-brass">
+                        {selected && (
+                          <motion.span
+                            layoutId="active-category-pill-outline"
+                            className="absolute inset-0 rounded-full border border-brass/60 bg-brass/10"
+                            transition={{ type: "spring", stiffness: 420, damping: 38 }}
+                            aria-hidden="true"
+                          />
+                        )}
+                        <span className="relative z-10">
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
                       </span>
-                      <span className="min-w-0 flex-1">
+                      <span className="relative z-10 min-w-0 flex-1">
                         <span className="block truncate font-mono text-xs">{filename}</span>
                         <span className="mt-1 block truncate text-sm text-ivorydim">
                           {itemCopy.title}
                         </span>
                       </span>
-                      <span aria-hidden="true" className="font-mono text-sm text-brass">
+                      <span aria-hidden="true" className="relative z-10 font-mono text-sm text-brass">
                         {selected ? "↳" : ""}
                       </span>
                     </button>
@@ -177,40 +244,48 @@ export default function Collection({
             </div>
 
             <ClipReveal delay className="mb-6">
-              <figure className={`archive-preview ${imageState} relative aspect-[4/3] overflow-hidden border border-hairline bg-ink`}>
-                {product.images?.length ? (
-                  <>
-                    <Image
-                      src={product.images[0]}
-                      alt={copy.title}
-                      fill
-                      sizes="(max-width: 767px) 90vw, 48vw"
-                      className="archive-image-primary absolute inset-0 object-cover"
-                    />
-                    {product.images[1] && (
+              <motion.figure
+                ref={previewRef}
+                layoutId={!isModalOpen ? `piece-image-${selectedId}` : undefined}
+                onPointerMove={trackSpecularLight}
+                className={`archive-preview ${imageState} group relative aspect-[4/3] overflow-hidden border border-hairline bg-ink`}
+              >
+                <motion.div className="absolute inset-[-20px]" style={{ y: artifactY }}>
+                  {product.images?.length ? (
+                    <>
                       <Image
-                        src={product.images[1]}
-                        alt=""
+                        src={product.images[0]}
+                        alt={copy.title}
                         fill
                         sizes="(max-width: 767px) 90vw, 48vw"
-                        className="archive-image-secondary absolute inset-0 object-cover"
+                        className="archive-image-primary absolute inset-0 object-cover"
                       />
-                    )}
-                  </>
-                ) : product.icon ? (
-                  <div className="flex h-full items-center justify-center bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-ink2 via-ink to-ink">
-                    <svg
-                      aria-hidden="true"
-                      className="h-16 w-16 text-brass"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="0.8"
-                      dangerouslySetInnerHTML={{ __html: product.icon }}
-                    />
-                  </div>
-                ) : null}
+                      {product.images[1] && (
+                        <Image
+                          src={product.images[1]}
+                          alt=""
+                          fill
+                          sizes="(max-width: 767px) 90vw, 48vw"
+                          className="archive-image-secondary absolute inset-0 object-cover"
+                        />
+                      )}
+                    </>
+                  ) : product.icon ? (
+                    <div className="flex h-full items-center justify-center bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-ink2 via-ink to-ink">
+                      <svg
+                        aria-hidden="true"
+                        className="h-16 w-16 text-brass"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="0.8"
+                        dangerouslySetInnerHTML={{ __html: product.icon }}
+                      />
+                    </div>
+                  ) : null}
+                </motion.div>
                 <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+                <span className="artifact-specular pointer-events-none absolute inset-0 z-[5]" aria-hidden="true" />
                 <button
                   type="button"
                   onClick={() => onOpen(selectedId)}
@@ -220,7 +295,7 @@ export default function Collection({
                 <span className="pointer-events-none absolute bottom-3 end-3 z-20 font-mono text-[10px] uppercase tracking-wide text-white">
                   {t.archive_preview}
                 </span>
-              </figure>
+              </motion.figure>
             </ClipReveal>
 
             <dl className="mb-6 grid grid-cols-1 border-y border-hairline sm:grid-cols-3">

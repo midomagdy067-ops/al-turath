@@ -1,4 +1,5 @@
 import { Lang, translations } from "@/lib/i18n";
+import ClipReveal from "@/components/ClipReveal";
 
 export default function Reviews({ lang }: { lang: Lang }) {
   const t = translations[lang];
@@ -12,7 +13,9 @@ export default function Reviews({ lang }: { lang: Lang }) {
     <section id="reviews" className="py-18">
       <div className="mx-auto max-w-[1120px] px-7">
         <div className="mb-11 max-w-[520px]">
-          <h2 className="mb-3 font-serif text-[34px] rtl:font-serifAr">{t.reviews_title}</h2>
+          <ClipReveal>
+            <h2 className="mb-3 font-serif text-[34px] rtl:font-serifAr">{t.reviews_title}</h2>
+          </ClipReveal>
           <p className="text-[15px] text-ivorydim">{t.reviews_sub}</p>
         </div>
         <div className="grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-8">

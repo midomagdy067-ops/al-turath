@@ -119,6 +119,16 @@ html[data-interface-shift] #archive-inspector-title {
   transition: opacity 450ms ease, transform 700ms cubic-bezier(0.2, 0.65, 0.3, 1);
 }
 
+.artifact-specular {
+  opacity: 0;
+  background: radial-gradient(
+    circle at var(--mx, 50%) var(--my, 50%),
+    rgb(255 246 214 / 0.22),
+    transparent 34%
+  );
+  transition: opacity 180ms ease;
+}
+
 .archive-image-secondary {
   opacity: 0;
 }
@@ -188,6 +198,12 @@ html[data-interface-shift] #archive-inspector-title {
     opacity: 0;
   }
 
+  @media (hover: hover) and (pointer: fine) {
+    .archive-preview:hover .artifact-specular {
+      opacity: 1;
+    }
+  }
+
   .catalog-card:hover.has-secondary .catalog-image-secondary {
     opacity: 1;
   }
@@ -252,5 +268,16 @@ html:not([data-intro]) .intro-overlay {
   html[data-interface-shift] body [class*="border-"] {
     animation: none !important;
     transition: none !important;
+  }
+
+  .artifact-specular {
+    display: none;
+    transition: none;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .artifact-specular {
+    display: none;
   }
 }

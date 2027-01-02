@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "framer-motion";
 import { useState } from "react";
 import ElephantModel from "@/components/ElephantModel";
 import { Lang, translations } from "@/lib/i18n";
@@ -55,7 +56,11 @@ export default function ProductModal({
   }
 
   return (
-    <div
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.22, ease: "easeOut" }}
       className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-6 backdrop-blur-sm"
       onClick={(e) => {
         if (e.target === e.currentTarget) handleClose();
@@ -64,7 +69,13 @@ export default function ProductModal({
         if (e.key === "Escape") handleClose();
       }}
     >
-      <div className="relative max-h-[88vh] w-full max-w-[560px] overflow-y-auto border border-brasssoft bg-ink2 p-9">
+      <motion.div
+        initial={{ opacity: 0, y: 18 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 12 }}
+        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+        className="relative max-h-[88vh] w-full max-w-[560px] overflow-y-auto border border-brasssoft bg-ink2 p-9"
+      >
         <button
           onClick={handleClose}
           aria-label="Close"
@@ -77,7 +88,10 @@ export default function ProductModal({
           <div>
             {product.images ? (
               <div className="mb-5">
-                <div className="relative mb-3 h-64 w-full overflow-hidden rounded-lg border border-brasssoft bg-ink">
+                <motion.div
+                  layoutId={`piece-image-${productId}`}
+                  className="relative mb-3 h-64 w-full overflow-hidden border border-brasssoft bg-ink"
+                >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={product.images[imgIndex]}
@@ -104,7 +118,7 @@ export default function ProductModal({
                       </button>
                     </>
                   )}
-                </div>
+                </motion.div>
                 {product.images.length > 1 && (
                   <div className="flex justify-center gap-1.5">
                     {product.images.map((_, i) => (
@@ -130,7 +144,8 @@ export default function ProductModal({
                 <ElephantModel src={product.model} alt={`${p.title} 3D model`} />
               </div>
             ) : (
-              <div
+              <motion.div
+                layoutId={`piece-image-${productId}`}
                 className="mx-auto mb-5 flex h-[100px] w-[100px] items-center justify-center rounded-full border border-brasssoft"
                 dangerouslySetInnerHTML={{
                   __html: `<svg width="44" height="44" viewBox="0 0 24 24" stroke="#c9a227" fill="none" stroke-width="1.2">${product.icon}</svg>`,
@@ -216,7 +231,7 @@ export default function ProductModal({
             </button>
           </div>
         )}
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }
