@@ -101,14 +101,11 @@ html[data-interface-shift] #archive-inspector-title {
 }
 
 .archive-file {
-  transition-property: color, background-color, transform;
-  transition-duration: 180ms;
-  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .archive-inspector-panel {
-  transform: translate3d(0, 0, 0);
-  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  min-width: 0;
 }
 
 .catalog-visual img {
@@ -133,10 +130,8 @@ html[data-interface-shift] #archive-inspector-title {
   border-radius: 48% 48% 0 0 / 27% 27% 0 0;
 }
 
-.archive-preview::after {
-  position: absolute;
+.artifact-pedestal {
   z-index: 5;
-  content: "";
   inset-inline: 9%;
   bottom: 5px;
   height: 5px;
@@ -156,20 +151,6 @@ html[data-interface-shift] #archive-inspector-title {
   border: 1px solid rgb(var(--color-hairline) / 0.8);
   border-radius: 48% 48% 0 0 / 27% 27% 0 0;
   background: rgb(var(--color-ink));
-}
-
-.artifact-provenance {
-  opacity: 0;
-  transform: translate3d(0, 7px, 0);
-  transition:
-    opacity 220ms ease,
-    transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.artifact-stage:hover .artifact-provenance,
-.artifact-stage:focus-within .artifact-provenance {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
 }
 
 .artifact-specular {
@@ -225,16 +206,12 @@ html[data-interface-shift] #archive-inspector-title {
 @media (hover: hover) and (pointer: fine) and (min-width: 768px) {
   .archive-file:hover,
   .archive-file:focus-visible {
-    transform: translate3d(3px, 0, 0);
-  }
-
-  .archive-inspector-panel:hover {
-    transform: perspective(1000px) translate3d(0, -2px, 0) rotateX(0.3deg);
+    transform: translate3d(2px, 0, 0);
   }
 
   [dir="rtl"] .archive-file:hover,
   [dir="rtl"] .archive-file:focus-visible {
-    transform: translate3d(-3px, 0, 0);
+    transform: translate3d(-2px, 0, 0);
   }
 
   .archive-preview:hover.has-secondary .archive-image-primary {
@@ -247,11 +224,6 @@ html[data-interface-shift] #archive-inspector-title {
 
   .archive-preview:hover.has-single-photo .archive-image-primary {
     transform: scale(1.055);
-  }
-
-  .artifact-stage:hover .artifact-provenance {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
   }
 
   .catalog-card:hover.has-secondary .catalog-image-primary {
@@ -336,11 +308,6 @@ html:not([data-intro]) .intro-overlay {
     transition: none;
   }
 
-  .artifact-provenance {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
 }
 
 @media (hover: none), (pointer: coarse) {
@@ -348,8 +315,4 @@ html:not([data-intro]) .intro-overlay {
     display: none;
   }
 
-  .artifact-provenance {
-    opacity: 1;
-    transform: none;
-  }
 }

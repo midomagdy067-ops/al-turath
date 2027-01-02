@@ -10,6 +10,7 @@ export interface ProductSpec {
 
 export interface ProductCopy {
   title: string;
+  shortTitle: string;
   era: string;
   desc: string;
   shortDesc: string;
@@ -54,6 +55,7 @@ export const products: Record<ProductId, Product> = {
     ],
     en: {
       title: "Louis Philippe Writing Desk",
+      shortTitle: "Louis Philippe Desk",
       era: "Circa 1880 · France",
       shortDesc: "Burl walnut veneer, original brass fittings, restored leather top.",
       desc: "Burl walnut veneer over solid oak frame, original ormolu brass fittings, and a hand-restored tooled-leather writing surface. Structurally sound with light age patina consistent with 140 years of use.",
@@ -61,6 +63,7 @@ export const products: Record<ProductId, Product> = {
     },
     ar: {
       title: "مكتب لويس فيليب الكتابي",
+      shortTitle: "مكتب لويس فيليب",
       era: "حوالي 1880 · فرنسا",
       shortDesc: "قشرة خشب الجوز، تجهيزات نحاسية أصلية، سطح جلدي مُرمّم.",
       desc: "قشرة خشب الجوز فوق هيكل من البلوط الصلب، تجهيزات نحاسية أصلية مذهبة، وسطح كتابة جلدي مُجدَّد يدوياً. حالة إنشائية سليمة مع أثر عمر طبيعي يوافق 140 عاماً من الاستخدام.",
@@ -92,6 +95,7 @@ export const products: Record<ProductId, Product> = {
     ],
     en: {
       title: "Hand-Etched Copper Tray Table",
+      shortTitle: "Copper Tray Table",
       era: "Circa 1930 · Egypt",
       shortDesc: "Cairo workshop piece, geometric engraving, walnut folding stand.",
       desc: "A Cairo workshop piece with a fully hand-engraved geometric motif across the copper tray top, set on a folding walnut stand. Minor surface oxidation typical of the era, adds to its character.",
@@ -99,6 +103,7 @@ export const products: Record<ProductId, Product> = {
     },
     ar: {
       title: "طاولة صينية نحاسية محفورة",
+      shortTitle: "طاولة صينية نحاسية",
       era: "حوالي 1930 · مصر",
       shortDesc: "صناعة يدوية قاهرية، نقش هندسي، حامل خشبي قابل للطي.",
       desc: "قطعة من ورشة قاهرية بنقش هندسي محفور بالكامل يدوياً على سطح الصينية النحاسية، على حامل خشبي قابل للطي. أكسدة سطحية طفيفة معتادة لعصرها تضيف لطابعها.",
@@ -130,6 +135,7 @@ export const products: Record<ProductId, Product> = {
     ],
     en: {
       title: "Silk Tabriz Runner",
+      shortTitle: "Tabriz Silk Runner",
       era: "Circa 1910 · Persia",
       shortDesc: "Hand-knotted, botanical medallion, natural dye palette.",
       desc: "Hand-knotted silk runner with a classic botanical medallion pattern, dyed with natural pigments. Vibrant color retention with light even wear across the pile, professionally cleaned.",
@@ -137,6 +143,7 @@ export const products: Record<ProductId, Product> = {
     },
     ar: {
       title: "سجادة تبريز الحريرية",
+      shortTitle: "سجادة حرير تبريز",
       era: "حوالي 1910 · بلاد فارس",
       shortDesc: "معقودة يدوياً، بزخارف نباتية، بألوان صبغ طبيعية.",
       desc: "سجادة حريرية معقودة يدوياً بزخرفة نباتية كلاسيكية، مصبوغة بأصباغ طبيعية. احتفاظ جيد بالألوان مع تآكل خفيف ومتساوٍ في الوبرة، تم تنظيفها باحترافية.",
@@ -164,6 +171,7 @@ export const products: Record<ProductId, Product> = {
     ],
     en: {
       title: "Minimalist Stone Elephant Sculpture",
+      shortTitle: "Stone Elephant",
       era: "Contemporary · Handcrafted",
       shortDesc: "Hand-finished sandstone, matte charcoal texture, sculptural arched form.",
       desc: "A hand-finished sandstone elephant with a matte charcoal texture and an open, arched silhouette that reads as sculpture as much as ornament. Solid and substantial, yet pared back to pure form — equally at home on a console, shelf or side table.",
@@ -171,6 +179,7 @@ export const products: Record<ProductId, Product> = {
     },
     ar: {
       title: "تمثال الفيل الحجري البسيط",
+      shortTitle: "فيل حجري",
       era: "معاصر · صناعة يدوية",
       shortDesc: "حجر رملي مُشغّل يدوياً، ملمس أسود مطفي، شكل منحوت مقوّس.",
       desc: "تمثال فيل من الحجر الرملي مُشغّل يدوياً بملمس أسود مطفي وشكل مقوّس مفتوح يجمع بين النحت والزينة. قطعة صلبة وملموسة لكنها مبسّطة إلى شكلها الخالص — تناسب الكونسول أو الرف أو طاولة الجانب.",
@@ -193,6 +202,7 @@ export const products: Record<ProductId, Product> = {
     ],
     en: {
       title: "Rhinoceros",
+      shortTitle: "Rhinoceros",
       era: "Contemporary · Sculptural",
       shortDesc: "Statement sculptural rhino with a powerful silhouette.",
       desc: "A contemporary rhino sculpture with a bold standing silhouette and refined hand-finished surfaces. Designed to anchor a shelf, entry console, or gallery corner with presence and texture.",
@@ -200,6 +210,7 @@ export const products: Record<ProductId, Product> = {
     },
     ar: {
       title: "وحيد القرن",
+      shortTitle: "وحيد القرن",
       era: "معاصر · منحوت",
       shortDesc: "تمثال وحيد قرن بارز بقوة في الهيئة والمنحنى.",
       desc: "تمثال وحيد قرن معاصر بواجهة واقفة قوية وتشطيب يدوي متوازن. مصمم ليكون نقطة محورية على رف، طاولة مدخل، أو زاوية عرض فنية بلمسة فخمة.",
