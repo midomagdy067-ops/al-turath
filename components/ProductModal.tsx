@@ -1,7 +1,8 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import type { PointerEvent as ReactPointerEvent } from "react";
 import ElephantModel from "@/components/ElephantModel";
 import { Lang, translations } from "@/lib/i18n";
 import { ORDER_EMAIL, ProductId, WA_NUMBER, products } from "@/lib/products";
@@ -21,12 +22,47 @@ export default function ProductModal({
   const [phone, setPhone] = useState("");
   const [qty, setQty] = useState("1");
   const [notes, setNotes] = useState("");
+  const [zoomed, setZoomed] = useState(false);
+  const detailFrameRef = useRef<HTMLDivElement>(null);
+  const specularFrame = useRef<number | null>(null);
+  const shouldReduceMotion = useReducedMotion();
 
   if (!productId) return null;
 
   const t = translations[lang];
   const product = products[productId];
   const p = product[lang];
+
+  useEffect(
+    () => () => {
+      if (specularFrame.current !== null) {
+        window.cancelAnimationFrame(specularFrame.current);
+      }
+    },
+    [],
+  );
+
+  function trackDetailSheen(event: ReactPointerEvent<HTMLDivElement>) {
+    if (
+      shouldReduceMotion ||
+      event.pointerType !== "mouse" ||
+      !window.matchMedia("(hover: hover) and (pointer: fine)").matches
+    ) {
+      return;
+    }
+
+    const element = event.currentTarget;
+    const { clientX, clientY } = event;
+    if (specularFrame.current !== null) {
+      window.cancelAnimationFrame(specularFrame.current);
+    }
+    specularFrame.current = window.requestAnimationFrame(() => {
+      const bounds = element.getBoundingClientRect();
+      element.style.setProperty("--mx", `${clientX - bounds.left - bounds.width / 2}px`);
+      element.style.setProperty("--my", `${clientY - bounds.top - bounds.height / 2}px`);
+      specularFrame.current = null;
+    });
+  }
 
   function buildMessage() {
     return `Al-Turath Order\nItem: ${p.title} (${p.price})\nQuantity: ${qty || "1"}\nName: ${
@@ -52,6 +88,7 @@ export default function ProductModal({
     setPhone("");
     setQty("1");
     setNotes("");
+    setZoomed(false);
     onClose();
   }
 
@@ -89,28 +126,58 @@ export default function ProductModal({
             {product.images ? (
               <div className="mb-5">
                 <motion.div
+                  ref={detailFrameRef}
                   layoutId={`piece-image-${productId}`}
-                  className="relative mb-3 h-64 w-full overflow-hidden border border-brasssoft bg-ink"
+                  onPointerMove={trackDetailSheen}
+                  className="detail-photo-frame relative mb-3 h-64 w-full overflow-hidden border border-brasssoft bg-ink"
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={product.images[imgIndex]}
-                    alt={`${p.title} — ${imgIndex + 1}/${product.images.length}`}
-                    className="h-full w-full object-cover"
-                  />
+                  <motion.div
+                    animate={{ scale: zoomed ? 1.55 : 1 }}
+                    transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                    className="h-full w-full"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={product.images[imgIndex]}
+                      alt={`${p.title} — ${imgIndex + 1}/${product.images.length}`}
+                      className="h-full w-full object-cover"
+                    />
+                  </motion.div>
+                  <span className="artifact-specular pointer-events-none absolute inset-0 z-[5]" aria-hidden="true" />
+                  <button
+                    type="button"
+                    aria-label={zoomed ? t.modal_zoom_out : t.modal_zoom_in}
+                    aria-pressed={zoomed}
+                    onClick={() => setZoomed((current) => !current)}
+                    className="absolute end-3 top-3 z-10 grid h-9 w-9 place-items-center border border-white/40 bg-black/55 text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-brass"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      className="h-4 w-4 fill-none stroke-current"
+                      strokeWidth="1.5"
+                    >
+                      <circle cx="10.5" cy="10.5" r="6.5" />
+                      <path d="m15.5 15.5 5 5M10.5 7v7M7 10.5h7" />
+                    </svg>
+                  </button>
                   {product.images.length > 1 && (
                     <>
                       <button
-                        onClick={() =>
-                          setImgIndex((i) => (i - 1 + product.images!.length) % product.images!.length)
-                        }
+                        onClick={() => {
+                          setImgIndex((i) => (i - 1 + product.images!.length) % product.images!.length);
+                          setZoomed(false);
+                        }}
                         aria-label="Previous photo"
                         className="absolute inset-y-0 start-0 flex w-10 items-center justify-center bg-gradient-to-r from-black/50 to-transparent text-ivory hover:text-brass"
                       >
                         &#8249;
                       </button>
                       <button
-                        onClick={() => setImgIndex((i) => (i + 1) % product.images!.length)}
+                        onClick={() => {
+                          setImgIndex((i) => (i + 1) % product.images!.length);
+                          setZoomed(false);
+                        }}
                         aria-label="Next photo"
                         className="absolute inset-y-0 end-0 flex w-10 items-center justify-center bg-gradient-to-l from-black/50 to-transparent text-ivory hover:text-brass"
                       >
@@ -124,7 +191,10 @@ export default function ProductModal({
                     {product.images.map((_, i) => (
                       <button
                         key={i}
-                        onClick={() => setImgIndex(i)}
+                        onClick={() => {
+                          setImgIndex(i);
+                          setZoomed(false);
+                        }}
                         aria-label={`Photo ${i + 1}`}
                         className={`h-1.5 w-1.5 rounded-full ${
                           i === imgIndex ? "bg-brass" : "bg-brasssoft/50"

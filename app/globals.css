@@ -119,13 +119,68 @@ html[data-interface-shift] #archive-inspector-title {
   transition: opacity 450ms ease, transform 700ms cubic-bezier(0.2, 0.65, 0.3, 1);
 }
 
+.archive-preview {
+  isolation: isolate;
+}
+
+.archive-preview::before {
+  position: absolute;
+  z-index: 4;
+  content: "";
+  inset: 2px 4px 11px;
+  pointer-events: none;
+  border: 1px solid rgb(var(--color-hairline) / 0.65);
+  border-radius: 48% 48% 0 0 / 27% 27% 0 0;
+}
+
+.archive-preview::after {
+  position: absolute;
+  z-index: 5;
+  content: "";
+  inset-inline: 9%;
+  bottom: 5px;
+  height: 5px;
+  border: 1px solid rgb(var(--color-hairline) / 0.8);
+  background: linear-gradient(
+    90deg,
+    rgb(var(--color-ink-raised) / 0.12),
+    rgb(var(--color-brass) / 0.28),
+    rgb(var(--color-ink-raised) / 0.12)
+  );
+}
+
+.artifact-stage {
+  z-index: 1;
+  inset: 9px 14px 18px;
+  overflow: hidden;
+  border: 1px solid rgb(var(--color-hairline) / 0.8);
+  border-radius: 48% 48% 0 0 / 27% 27% 0 0;
+  background: rgb(var(--color-ink));
+}
+
+.artifact-provenance {
+  opacity: 0;
+  transform: translate3d(0, 7px, 0);
+  transition:
+    opacity 220ms ease,
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.artifact-stage:hover .artifact-provenance,
+.artifact-stage:focus-within .artifact-provenance {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
 .artifact-specular {
+  inset: -150px;
   opacity: 0;
   background: radial-gradient(
-    circle at var(--mx, 50%) var(--my, 50%),
-    rgb(255 246 214 / 0.22),
-    transparent 34%
+    circle 160px at 50% 50%,
+    rgb(222 178 98 / 0.2),
+    transparent 72%
   );
+  transform: translate3d(var(--mx, 0px), var(--my, 0px), 0);
   transition: opacity 180ms ease;
 }
 
@@ -194,14 +249,13 @@ html[data-interface-shift] #archive-inspector-title {
     transform: scale(1.055);
   }
 
-  .catalog-card:hover.has-secondary .catalog-image-primary {
-    opacity: 0;
+  .artifact-stage:hover .artifact-provenance {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    .archive-preview:hover .artifact-specular {
-      opacity: 1;
-    }
+  .catalog-card:hover.has-secondary .catalog-image-primary {
+    opacity: 0;
   }
 
   .catalog-card:hover.has-secondary .catalog-image-secondary {
@@ -210,6 +264,13 @@ html[data-interface-shift] #archive-inspector-title {
 
   .catalog-card:hover.has-single-photo .catalog-image-primary {
     transform: scale(1.055);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .artifact-stage:hover .artifact-specular,
+  .detail-photo-frame:hover .artifact-specular {
+    opacity: 1;
   }
 }
 
@@ -274,10 +335,21 @@ html:not([data-intro]) .intro-overlay {
     display: none;
     transition: none;
   }
+
+  .artifact-provenance {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 
 @media (hover: none), (pointer: coarse) {
   .artifact-specular {
     display: none;
+  }
+
+  .artifact-provenance {
+    opacity: 1;
+    transform: none;
   }
 }

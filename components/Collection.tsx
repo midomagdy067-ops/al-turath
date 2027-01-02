@@ -8,6 +8,22 @@ import { Lang, translations } from "@/lib/i18n";
 import { ProductId, products, ProductSpecKey } from "@/lib/products";
 import ClipReveal from "@/components/ClipReveal";
 
+type ArchiveChapter = "all" | "furniture" | "textile" | "sculpture";
+
+const archiveIds = Object.keys(products) as ProductId[];
+const chapterItems: Record<ArchiveChapter, ProductId[]> = {
+  all: archiveIds,
+  furniture: ["1", "2"],
+  textile: ["3"],
+  sculpture: ["4", "5"],
+};
+const chapterOptions: { id: ArchiveChapter; labelKey: keyof typeof translations.en }[] = [
+  { id: "all", labelKey: "archive_chapter_all" },
+  { id: "furniture", labelKey: "archive_chapter_furniture" },
+  { id: "textile", labelKey: "archive_chapter_textile" },
+  { id: "sculpture", labelKey: "archive_chapter_sculpture" },
+];
+
 export default function Collection({
   lang,
   onOpen,
@@ -18,11 +34,12 @@ export default function Collection({
   isModalOpen: boolean;
 }) {
   const t = translations[lang];
-  const ids = Object.keys(products) as ProductId[];
-  const [selectedId, setSelectedId] = useState<ProductId>(ids[0]);
+  const [activeChapter, setActiveChapter] = useState<ArchiveChapter>("all");
+  const [selectedId, setSelectedId] = useState<ProductId>(archiveIds[0]);
   const fileNodes = useRef(new Map<ProductId, HTMLButtonElement>());
   const previewRef = useRef<HTMLElement>(null);
   const specularFrame = useRef<number | null>(null);
+  const visibleIds = chapterItems[activeChapter];
   const shouldReduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll({
     target: previewRef,
@@ -33,7 +50,7 @@ export default function Collection({
     [0, 1],
     shouldReduceMotion ? [0, 0] : [20, -20],
   );
-  const selectedIndex = ids.indexOf(selectedId);
+  const selectedIndex = visibleIds.indexOf(selectedId);
   const product = products[selectedId];
   const copy = product[lang];
   const readSpec = (key: ProductSpecKey) =>
@@ -71,9 +88,12 @@ export default function Collection({
       { rootMargin: "-40% 0px -40% 0px", threshold: 0 },
     );
 
-    fileNodes.current.forEach((node) => observer.observe(node));
+    visibleIds.forEach((id) => {
+      const node = fileNodes.current.get(id);
+      if (node) observer.observe(node);
+    });
     return () => observer.disconnect();
-  }, []);
+  }, [visibleIds]);
 
   useEffect(
     () => () => {
@@ -100,10 +120,16 @@ export default function Collection({
     }
     specularFrame.current = window.requestAnimationFrame(() => {
       const bounds = element.getBoundingClientRect();
-      element.style.setProperty("--mx", `${clientX - bounds.left}px`);
-      element.style.setProperty("--my", `${clientY - bounds.top}px`);
+      element.style.setProperty("--mx", `${clientX - bounds.left - bounds.width / 2}px`);
+      element.style.setProperty("--my", `${clientY - bounds.top - bounds.height / 2}px`);
       specularFrame.current = null;
     });
+  }
+
+  function selectChapter(chapter: ArchiveChapter) {
+    if (chapter === activeChapter) return;
+    setActiveChapter(chapter);
+    setSelectedId(chapterItems[chapter][0]);
   }
 
   return (
@@ -124,16 +150,16 @@ export default function Collection({
                 {t.archive_sub}
               </p>
             </div>
-            <div className="w-28 shrink-0" aria-label={`${selectedIndex + 1} of ${ids.length}`}>
+            <div className="w-28 shrink-0" aria-label={`${selectedIndex + 1} of ${visibleIds.length}`}>
               <div className="mb-2 flex justify-between font-mono text-[10px] text-ivorydim">
                 <span className="text-brass">{String(selectedIndex + 1).padStart(2, "0")}</span>
-                <span>{String(ids.length).padStart(2, "0")}</span>
+                <span>{String(visibleIds.length).padStart(2, "0")}</span>
               </div>
               <div
                 role="progressbar"
                 aria-label={t.archive_scroll_progress}
                 aria-valuemin={1}
-                aria-valuemax={ids.length}
+                aria-valuemax={visibleIds.length}
                 aria-valuenow={selectedIndex + 1}
                 className="h-px bg-hairline/40"
               >
@@ -141,7 +167,7 @@ export default function Collection({
                   aria-hidden="true"
                   className="block h-px bg-brass transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
                   style={{
-                    transform: `scaleX(${(selectedIndex + 1) / ids.length})`,
+                    transform: `scaleX(${(selectedIndex + 1) / visibleIds.length})`,
                     transformOrigin: lang === "ar" ? "right" : "left",
                   }}
                 />
@@ -150,16 +176,56 @@ export default function Collection({
           </div>
         </div>
 
+        <div
+          role="group"
+          aria-label={t.archive_chapters}
+          className="archive-chapters relative mb-5 flex flex-wrap gap-2 border-b border-hairline/40 pb-3"
+        >
+          {chapterOptions.map(({ id, labelKey }) => {
+            const active = activeChapter === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => selectChapter(id)}
+                className="relative isolate min-h-9 px-3 font-mono text-[10px] uppercase tracking-[0.1em] text-ivorydim focus-visible:outline focus-visible:outline-2 focus-visible:outline-brass"
+              >
+                {active && (
+                  <motion.span
+                    layoutId="active-archive-chapter"
+                    className="absolute inset-0 z-0 border border-brass/50 bg-brass/10"
+                    transition={{ type: "spring", stiffness: 420, damping: 38 }}
+                    aria-hidden="true"
+                  />
+                )}
+                <span className={`relative z-10 ${active ? "text-brass" : ""}`}>
+                  {t[labelKey]}
+                </span>
+              </button>
+            );
+          })}
+          <motion.span
+            key={activeChapter}
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: 1 }}
+            transition={{ duration: 0.58, ease: [0.22, 1, 0.36, 1] }}
+            className="pointer-events-none absolute inset-x-0 bottom-[-1px] h-px origin-left bg-brass/70"
+            style={{ transformOrigin: lang === "ar" ? "right" : "left" }}
+            aria-hidden="true"
+          />
+        </div>
+
         <div className="grid border border-hairline bg-ink2 md:grid-cols-[0.86fr_1.14fr]">
           <div className="border-b border-hairline md:border-b-0 md:border-e">
             <div className="flex items-center justify-between border-b border-hairline px-5 py-4 font-mono text-[10px] uppercase tracking-[0.12em] text-ivorydim">
               <span>{t.archive_list_label}</span>
               <span>
-                {String(ids.length).padStart(2, "0")} {t.archive_files}
+                {String(visibleIds.length).padStart(2, "0")} {t.archive_files}
               </span>
             </div>
             <ul>
-              {ids.map((id, index) => {
+              {visibleIds.map((id, index) => {
                 const item = products[id];
                 const itemCopy = item[lang];
                 const extension = item.model ? "tsx" : "md";
@@ -185,7 +251,7 @@ export default function Collection({
                     >
                       {selected && (
                         <motion.span
-                          layoutId="active-category-pill"
+                          layoutId="active-archive-item"
                           className="pointer-events-none absolute inset-0 z-0 bg-ink"
                           transition={{ type: "spring", stiffness: 420, damping: 38 }}
                           aria-hidden="true"
@@ -194,7 +260,7 @@ export default function Collection({
                       <span className="relative z-10 grid h-7 min-w-7 place-items-center font-mono text-[11px] text-brass">
                         {selected && (
                           <motion.span
-                            layoutId="active-category-pill-outline"
+                            layoutId="active-archive-item-index"
                             className="absolute inset-0 rounded-full border border-brass/60 bg-brass/10"
                             transition={{ type: "spring", stiffness: 420, damping: 38 }}
                             aria-hidden="true"
@@ -247,54 +313,67 @@ export default function Collection({
               <motion.figure
                 ref={previewRef}
                 layoutId={!isModalOpen ? `piece-image-${selectedId}` : undefined}
-                onPointerMove={trackSpecularLight}
-                className={`archive-preview ${imageState} group relative aspect-[4/3] overflow-hidden border border-hairline bg-ink`}
+                className={`archive-preview ${imageState} group relative aspect-[4/5] bg-ink`}
               >
-                <motion.div className="absolute inset-[-20px]" style={{ y: artifactY }}>
-                  {product.images?.length ? (
-                    <>
-                      <Image
-                        src={product.images[0]}
-                        alt={copy.title}
-                        fill
-                        sizes="(max-width: 767px) 90vw, 48vw"
-                        className="archive-image-primary absolute inset-0 object-cover"
-                      />
-                      {product.images[1] && (
+                <div
+                  className="artifact-stage absolute"
+                  onPointerMove={trackSpecularLight}
+                >
+                  <motion.div className="absolute inset-[-20px]" style={{ y: artifactY }}>
+                    {product.images?.length ? (
+                      <>
                         <Image
-                          src={product.images[1]}
-                          alt=""
+                          src={product.images[0]}
+                          alt={copy.title}
                           fill
                           sizes="(max-width: 767px) 90vw, 48vw"
-                          className="archive-image-secondary absolute inset-0 object-cover"
+                          className="archive-image-primary absolute inset-0 object-cover"
                         />
-                      )}
-                    </>
-                  ) : product.icon ? (
-                    <div className="flex h-full items-center justify-center bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-ink2 via-ink to-ink">
-                      <svg
-                        aria-hidden="true"
-                        className="h-16 w-16 text-brass"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="0.8"
-                        dangerouslySetInnerHTML={{ __html: product.icon }}
-                      />
-                    </div>
-                  ) : null}
-                </motion.div>
-                <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-                <span className="artifact-specular pointer-events-none absolute inset-0 z-[5]" aria-hidden="true" />
-                <button
-                  type="button"
-                  onClick={() => onOpen(selectedId)}
-                  aria-label={`${t.archive_open}: ${copy.title}`}
-                  className="archive-preview-trigger absolute inset-0 z-10 focus-visible:outline-none"
-                />
-                <span className="pointer-events-none absolute bottom-3 end-3 z-20 font-mono text-[10px] uppercase tracking-wide text-white">
-                  {t.archive_preview}
-                </span>
+                        {product.images[1] && (
+                          <Image
+                            src={product.images[1]}
+                            alt=""
+                            fill
+                            sizes="(max-width: 767px) 90vw, 48vw"
+                            className="archive-image-secondary absolute inset-0 object-cover"
+                          />
+                        )}
+                      </>
+                    ) : product.icon ? (
+                      <div className="flex h-full items-center justify-center bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-ink2 via-ink to-ink">
+                        <svg
+                          aria-hidden="true"
+                          className="h-16 w-16 text-brass"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="0.8"
+                          dangerouslySetInnerHTML={{ __html: product.icon }}
+                        />
+                      </div>
+                    ) : null}
+                  </motion.div>
+                  <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/5" />
+                  <span className="artifact-specular pointer-events-none absolute inset-0 z-[5]" aria-hidden="true" />
+                  <div className="artifact-provenance pointer-events-none absolute inset-x-4 bottom-9 z-20">
+                    <span className="block font-mono text-[9px] uppercase tracking-[0.14em] text-brass">
+                      {t.archive_catalog_label} AT-{selectedId.padStart(3, "0")}
+                    </span>
+                    <span className="mt-1 block truncate text-[11px] text-white/90">
+                      {copy.era} · {materials}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onOpen(selectedId)}
+                    aria-label={`${t.archive_open}: ${copy.title}`}
+                    className="archive-preview-trigger absolute inset-0 z-10 focus-visible:outline-none"
+                  />
+                  <span className="pointer-events-none absolute bottom-3 end-4 z-20 font-mono text-[10px] uppercase tracking-wide text-white">
+                    {t.archive_preview}
+                  </span>
+                </div>
+                <span className="artifact-pedestal absolute" aria-hidden="true" />
               </motion.figure>
             </ClipReveal>
 
